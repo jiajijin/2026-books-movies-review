@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angellllll’s 2026 Reviews</title>
+<meta name="claude:search" content="A preview of a personal 2026 book review site with a Desktop and Mobile tab. Pick a tab to see the live page inside a desktop browser frame or a phone frame, where a pile of book covers fans out and opens onto a list of ten books. Warm paper, rose, sage, sand and navy. Also a device mockup or responsive preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a quiet preview tool: the site is the subject, the tool stays out of the way
+   IDEA   a device switcher on a sand desk: one frame at a time, chosen by tab
+   PICTURE the chosen device frame, live, as large as the screen allows
+   COLOUR sand #E9D9B9 desk, paper #F2EDE3 bar, ink #493A35 bezel, rose #B98283 active tab; night navy
+   TYPE   Inter only
+   LAYOUT slim top bar with the tab; the frame centred below, filling the remaining height */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F2EDE3,#1f2833);--ink:light-dark(#493A35,#F2EDE3);--field:light-dark(#E9D9B9,#2a3747);
+  --soft:light-dark(color-mix(in srgb,#493A35 72%,#929D86),color-mix(in srgb,#F2EDE3 70%,#929D86));
+  --bezel:light-dark(#493A35,#11161d);--chrome:light-dark(#fbf8f2,#2f3d4f);--rose:#B98283;
+  --line:light-dark(color-mix(in srgb,#493A35 16%,transparent),color-mix(in srgb,#F2EDE3 16%,transparent));
+  --shadow:light-dark(rgba(73,58,53,.28),rgba(0,0,0,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;-webkit-font-smoothing:antialiased}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+.lbl{font-weight:500}
+.lbl span{font-weight:400;color:var(--soft)}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.seg button{min-height:40px;min-width:96px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;transition:background-color .2s,color .2s}
+.seg button[aria-selected=true]{background:var(--rose);color:#fff}
+.seg button:focus-visible,.rs:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rs{min-height:40px;padding:0 12px;border:0;background:none;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;border-radius:8px}
+.rs:hover{color:var(--rose)}
+#desk{display:grid;place-items:center;padding:clamp(12px,3vw,32px);overflow:hidden}
+.win{border-radius:12px;overflow:hidden;background:var(--chrome);box-shadow:0 2px 4px var(--shadow),0 30px 60px -24px var(--shadow);border:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-bottom:1px solid var(--line)}
+.bar i{width:11px;height:11px;border-radius:50%;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.bar i:first-child{background:var(--rose)}
+.url{flex:1;max-width:320px;margin:0 auto;height:22px;border-radius:6px;background:var(--bg);font:400 12px/22px Inter,sans-serif;text-align:center;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar b{width:49px}
+.hand{padding:10px;border-radius:46px;background:var(--bezel);box-shadow:0 2px 4px var(--shadow),0 30px 60px -24px var(--shadow),inset 0 0 0 2px color-mix(in srgb,#fff 10%,transparent);position:relative}
+.hand::before{content:"";position:absolute;top:18px;left:50%;width:30%;height:22px;border-radius:12px;background:var(--bezel);transform:translateX(-50%);z-index:2}
+.hand .vp{border-radius:36px}
+.vp{position:relative;overflow:hidden;background:var(--bg)}
+.vp iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--bg)}
+.scr{position:absolute;left:0;top:0;width:375px;height:784px;transform-origin:0 0;background:var(--bg);display:flex;flex-direction:column}
+.scr iframe{position:static;display:block;flex:none}
+.sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 26px 0 34px;font:600 15px Inter,sans-serif;color:var(--ink)}
+.sb span{display:flex;gap:6px;align-items:center}
+.sb svg{height:12px;width:auto;fill:currentColor}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="lbl">Preview <span id="size">· 1280 × 800</span></div>
+  <div class="seg" role="tablist" aria-label="Preview size">
+    <button type="button" role="tab" id="tD" aria-selected="true" aria-controls="desk">Desktop</button>
+    <button type="button" role="tab" id="tM" aria-selected="false" aria-controls="desk">Mobile</button>
+  </div>
+  <button type="button" class="rs" id="rs">Restart</button>
+</div>
+<main id="desk" role="tabpanel">
+  <div class="win" id="win">
+    <div class="bar"><i></i><i></i><i></i><span class="url">angellllll · 2026 reviews</span><b></b></div>
+    <div class="vp" id="vpD"><iframe id="fD" title="Desktop preview" width="1280" height="800"></iframe></div>
+  </div>
+  <div class="hand" id="hand" hidden>
+    <div class="vp" id="vpM"><div class="scr" id="scrM">
+      <div class="sb"><b>9:41</b><span><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".6"/><rect x="5" y="5.5" width="3" height="6.5" rx=".6"/><rect x="10" y="3" width="3" height="9" rx=".6"/><rect x="15" y="0" width="3" height="12" rx=".6"/></svg><svg viewBox="0 0 27 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="8" rx="1.8"/><rect x="24" y="4" width="2" height="4" rx="1" opacity=".45"/></svg></span></div>
+      <iframe id="fM" title="Mobile preview" width="375" height="740"></iframe>
+    </div></div>
+  </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const desk=$("desk"),win=$("win"),hand=$("hand"),fD=$("fD"),fM=$("fM");
+const S={d:{w:1280,h:800,f:fD,vp:$("vpD"),chrome:[2,36],src:"index.html?m=mouse"},m:{w:375,h:784,f:fM,box:$("scrM"),vp:$("vpM"),chrome:[20,20],src:"index.html?m=touch"}};
+let cur="d";
+/* always load the newest published version of the site, never a cached copy */
+const fresh=o=>{o.f.src=o.src+"&v="+Date.now()};fresh(S.d);fresh(S.m);
+function fit(){
+  const o=S[cur],cs=getComputedStyle(desk);
+  const aw=desk.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-o.chrome[0];
+  const ah=desk.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-o.chrome[1];
+  const s=Math.max(.2,Math.min(1,aw/o.w,ah/o.h));
+  o.vp.style.width=o.w*s+"px";o.vp.style.height=o.h*s+"px";(o.box||o.f).style.transform=`scale(${s})`;
+}
+function pick(k){
+  cur=k;win.hidden=k!=="d";hand.hidden=k!=="m";
+  $("tD").setAttribute("aria-selected",k==="d");$("tM").setAttribute("aria-selected",k==="m");
+  $("size").textContent=k==="m"?"· 375 × 812 phone":"· 1280 × 800";
+  try{history.replaceState(null,"",k==="m"?"#mobile":"#desktop")}catch(_){}
+  fit();
+}
+$("tD").addEventListener("click",()=>pick("d"));
+$("tM").addEventListener("click",()=>pick("m"));
+$("rs").addEventListener("click",()=>fresh(S[cur]));
+const ro=new ResizeObserver(fit);ro.observe(desk);
+pick(location.hash==="#mobile"?"m":"d");
+}
+</script>
+</body>
+</html>
