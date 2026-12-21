@@ -128,6 +128,9 @@ dialog::backdrop{background:color-mix(in srgb,#493A35 55%,transparent);backdrop-
 .l .a{text-align:center;font-size:15px}
 .r{position:relative;padding:44px clamp(28px,4vw,56px) 28px;overflow:auto;display:flex;flex-direction:column}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.sc{display:contents}
+dialog:focus{outline:none}
+.x{z-index:2}
 .x:hover{background:var(--band)}
 .x svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 14px;padding:0 44px 18px 0;border-bottom:1px solid var(--line)}
@@ -159,15 +162,20 @@ dialog::backdrop{background:color-mix(in srgb,#493A35 55%,transparent);backdrop-
   .top .wrap{padding-top:60px}
   #p1 header{padding-top:60px}
   .sub{margin-top:8px}
-  dialog{height:auto;max-height:calc(100svh - 24px);width:calc(100vw - 24px);overflow:auto}
+  dialog{height:auto;max-height:calc(100svh - 24px);width:calc(100vw - 24px);overflow:hidden}
+  .sc{display:block;max-height:calc(100svh - 24px);overflow:auto;overscroll-behavior:contain}
   dialog[open]{grid-template-columns:minmax(0,1fr)}
   .l{padding:28px 24px 22px;overflow:visible}
   .kindle{width:min(56%,190px)}
   .film{width:min(58%,196px)}
   .r{overflow:visible;padding-top:24px}
   .rate{padding-right:0}
-  .x{position:fixed;top:20px;right:20px;background:color-mix(in srgb,var(--bg) 85%,transparent);z-index:2}
+  .x{top:12px;right:12px;background:color-mix(in srgb,var(--bg) 85%,transparent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  /* the pop-up only fades in on phones; just the cover area rises */
+  dialog[open]{animation:popfade .3s ease-out}
+  dialog[open] .l{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
 }
+@keyframes popfade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
 </style>
 </head>
@@ -219,7 +227,9 @@ dialog::backdrop{background:color-mix(in srgb,#493A35 55%,transparent);backdrop-
   <footer><div class="wrap" data-i="foot"></div></footer>
 </main>
 
-<dialog id="dlg" aria-labelledby="dt">
+<dialog id="dlg" aria-labelledby="dt" tabindex="-1">
+  <button class="x" id="dx" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="sc">
   <div class="l">
     <div id="frame"><div class="screen"><img id="di" alt=""></div></div>
     <p class="t" id="dt"></p>
@@ -227,145 +237,145 @@ dialog::backdrop{background:color-mix(in srgb,#493A35 55%,transparent);backdrop-
     <span class="wl" id="dw" hidden></span>
   </div>
   <div class="r">
-    <button class="x" id="dx" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="rate"><span class="rl" data-i="myrate"></span><span class="foods" id="df"></span><span class="score" id="ds"></span></div>
     <div class="body" id="db"></div>
     <div class="nav"><button type="button" id="dp"></button><button type="button" id="dn"></button></div>
+  </div>
   </div>
 </dialog>
 
 <script>
 {
-/* ---- ratings and reviews, copied from the user's spreadsheet ---- */
+/* ---- ratings and reviews, copied from reviews-proofreading.json ---- */
 const REV={
  "books": {
   "north-china-lover": {
    "score": 5,
    "zh": "还得是你杜拉斯。\n这本书是《情人》的后传，描写的是她在得知初恋情人的死后对他们之前爱情故事的改写。记得《情人》里印象深刻的一句话是“我们是爱人，我们无法停止不爱”。而这一本的描述不像是对情人的描写，更像是对那段岁月里自己的回忆录，写的是和家人的感情纠葛，自卑贫穷的青春以及生命的挣扎。\n“始终没有结束，永远没被遗忘。“\n“多年以后，经历了战争、饥饿、死亡、集中营、婚姻、分离、离婚、书籍、政治、共产主义之后，他打来了电话。她一听到他的声音，就认出了他。” 太美丽太浪漫又令人唏嘘的爱情，记忆在时光里变得模糊，日子也不声不响的过下去，只是想到冗长的一生都难再和你相见，不禁觉得心里空落落的。",
-   "orig": "zh",
-   "en": "Only Duras could write like this.\n\nThis book is a sequel to The Lover. After learning of her first love's death, she rewrites the story of their love. I remember a line from The Lover that stayed with me: \"We are lovers; we cannot stop loving.\" This book, however, reads less like a portrait of a lover and more like a memoir of that time in her life: the tangled relationships with her family, a youth shaped by insecurity and poverty, and the struggle to survive.\n\n\"It never truly ended, and it was never forgotten.\"\n\n\"Many years later, after war, hunger, death, concentration camps, marriage, separation, divorce, books, politics and communism, he called. The moment she heard his voice, she recognized him.\"\n\nSuch a beautiful, romantic and heartbreaking love story. Memories blur with time, and the days go on quietly. But the thought that, over the whole long course of a life, I may never see you again leaves an emptiness in my heart."
+   "en": "Only Duras could write like this.\nThis book is a sequel to The Lover. After learning of her first love's death, she rewrites the story of their love. I remember a line from The Lover that stayed with me: \"We are lovers; we cannot stop loving.\" This book, however, reads less like a portrait of a lover and more like a memoir of that time in her life: the tangled relationships with her family, a youth shaped by insecurity and poverty, and the struggle to survive.\n\"It never truly ended, and it was never forgotten.\"\n\"Many years later, after war, hunger, death, concentration camps, marriage, separation, divorce, books, politics and communism, he called. The moment she heard his voice, she recognized him.\"\nSuch a beautiful, romantic and heartbreaking love story. Memories blur with time, and the days go on quietly. But the thought that, over the whole long course of a life, I may never see you again leaves an emptiness in my heart.",
+   "orig": "zh"
   },
   "byakuyako": {
    "score": 4,
    "zh": "今年没怎么读悬疑小说，唯一读到的就是这本，且东野圭吾是我在中学时期最爱读课外书的年纪最爱的悬疑小说作家。太精妙的文笔，很久没有这么酣畅淋漓的读完一本小说且每天都期待着下一章。完美地结合了时代背景，人的压迫和反抗，\n”他这一生都在昏暗的通风管道里爬行。“童年的伤痛让人的成长就像从小被扭曲容器罩着长大的果实。",
-   "orig": "zh",
-   "en": "I didn't read many mystery novels this year; this was the only one. Keigo Higashino was my favorite mystery writer back in middle school, the years when I read more novels than ever. The writing is so ingenious. It has been a long time since I read a novel in one breathless rush, looking forward to the next chapter every day. It brings together its historical setting, human oppression and resistance perfectly.\n\n\"He spent his whole life crawling through a dim ventilation duct.\"\n\nChildhood wounds make a person grow up like fruit raised inside a warped container from the time it was small."
+   "en": "I didn't read many mystery novels this year; this was the only one. Keigo Higashino was my favorite mystery writer back in middle school, the years when I read more novels than ever. The writing is so ingenious. It has been a long time since I read a novel in one breathless rush, looking forward to the next chapter every day. It brings together its historical setting, human oppression and resistance perfectly.\n\"He spent his whole life crawling through a dim ventilation duct.\"\nChildhood wounds make a person grow up like fruit raised inside a warped container from the time it was small.",
+   "orig": "zh"
   },
   "whistler": {
    "score": 4,
+   "zh": "这本书让我开始思考生命的意义。\n生命中能有一个人见证你的每一个阶段，是一件多么珍贵的事，即使这个人并不是你的至亲或最好的朋友。走到生命的尽头时，爱与恨，或是那些细枝末节，都已经不再重要。人们只是在这个世界上度过一段时光，而能够与人相遇、并走完这一生，是一件很勇敢的事。\nEddie 是 Daphne 的“惠斯勒”。他扮演了父亲的角色，尽管严格来说他并不是她的父亲。父亲和母亲的区别或许在于，父亲与孩子之间的联结没有那么天然；作为父母和孩子，他们需要主动找到喜欢彼此的理由。\n也许生命的意义，就是不断填补人生前几个阶段留下的空缺。但最后一章呢？所有情节终将归于一池平静的水。找到属于你的那池水，成为水吧。\n我突然想到，既然 Eddie 曾让她把整件事写下来，只是像小说家那样改动一些细节，那么有没有可能，Eddie 其实在那个大雪之夜就已经死去了？而 Daphne 只是为自己余下的人生编造了后面所有的情节。但无论如何，这都是一个温暖又带点苦涩、很适合在秋冬读的故事。",
    "en": "Makes me think about the meaning of life.\nIt’s such a precious thing to have someone see every stage of your life, even though they’re not your close family or best friend. As you approach the end of life, love and hate, or any small details, don’t matter anymore. People are just spending time in this world, and it’s such a brave thing to meet people and complete the journey of life.\nEddie is Daphne’s whistler. He filled the role of a dad, even though he’s not technically a dad. The difference between a dad and a mom is that the bond with a father is less natural; they have to find something to like about each other as parents and kids.\nMaybe the meaning of life is to keep filling the holes left by the previous parts of your life. But what about the final chapter? All the plots are going to end as a peaceful pond of water. Find your pond and be water.\nI’m suddenly thinking that, since Eddie told her to write down the whole thing but change some details like novelists do, what if Eddie did die that night in the heavy snow? And Daphne just made up all the details for the rest of her life. But either way, it’s a warm but bittersweet story to read in fall and winter.",
-   "orig": "en",
-   "zh": "这本书让我开始思考生命的意义。\n\n生命中能有一个人见证你的每一个阶段，是一件多么珍贵的事，即使这个人并不是你的至亲或最好的朋友。走到生命的尽头时，爱与恨，或是那些细枝末节，都已经不再重要。人们只是在这个世界上度过一段时光，而能够与人相遇、并走完这一生，是一件很勇敢的事。\n\nEddie 是 Daphne 的“惠斯勒”。他扮演了父亲的角色，尽管严格来说他并不是她的父亲。父亲和母亲的区别或许在于，父亲与孩子之间的联结没有那么天然；作为父母和孩子，他们需要主动找到喜欢彼此的理由。\n\n也许生命的意义，就是不断填补人生前几个阶段留下的空缺。但最后一章呢？所有情节终将归于一池平静的水。找到属于你的那池水，成为水吧。\n\n我突然想到，既然 Eddie 曾让她把整件事写下来，只是像小说家那样改动一些细节，那么有没有可能，Eddie 其实在那个大雪之夜就已经死去了？而 Daphne 只是为自己余下的人生编造了后面所有的情节。但无论如何，这都是一个温暖又带点苦涩、很适合在秋冬读的故事。"
+   "orig": "en"
   },
   "red-sorghum": {
    "score": 4,
    "zh": "真不该看完电影电视剧再来读原著，读到九儿出嫁坐在轿子上那一段忍不住一直哭，影视作品拍的还是太温柔了，且天知道姜文后半辈子当导演之后受了这部作品多大影响。\n“他一辈子都没弄清人与政治、人与社会、人与战争的关系，虽然他在战争的巨轮上飞速旋转着，虽然他的人性的光芒总是力图冲破冰冷的铁甲放射出来。但事实上，他的人性即使能在某一瞬间放射出璀璨的光芒，这光芒也是寒冷的、弯曲的，掺杂着某种深刻的兽性因素。”\n书里写的故事是历史的一个小小的切片，切片上却站着密密麻麻的人。在没有到达结局的故事里，人类所做出的行动是一种不清楚目的的动物本性，而不是出于么美好和伟大的理想，这一点令我着迷。\n满书透着猩红的颜色和汗臭味，感觉天空被一片血红色惨烈的夕阳笼罩。",
-   "orig": "zh",
-   "en": "I really shouldn't have watched the film and TV adaptations before reading the novel. When I reached the part where Jiu'er sits in the bridal sedan on her way to be married, I couldn't stop crying. The screen versions were far too gentle. And heaven knows how much this book shaped Jiang Wen in his later years as a director.\n\n\"All his life he never understood the relationship between people and politics, people and society, people and war. Though he spun at high speed on the great wheel of war, and though the light of his humanity kept trying to break through the cold armor and shine out, even when it did blaze for an instant, that light was cold and bent, mixed with something deeply animal.\"\n\nThe story is a tiny slice of history, yet that slice is crowded with people. In a story that has not yet reached its ending, what people do comes from an animal instinct with no clear purpose, not from any beautiful or noble ideal. That fascinates me.\n\nThe whole book is soaked in scarlet and the smell of sweat, as if the sky were covered by a fierce, blood-red sunset."
+   "en": "I really shouldn't have watched the film and TV adaptations before reading the novel. When I reached the part where Jiu'er sits in the bridal sedan on her way to be married, I couldn't stop crying. The screen versions were far too gentle. And heaven knows how much this book shaped Jiang Wen in his later years as a director.\n\"All his life he never understood the relationship between people and politics, people and society, people and war. Though he spun at high speed on the great wheel of war, and though the light of his humanity kept trying to break through the cold armor and shine out, even when it did blaze for an instant, that light was cold and bent, mixed with something deeply animal.\"\nThe story is a tiny slice of history, yet that slice is crowded with people. In a story that has not yet reached its ending, what people do comes from an animal instinct with no clear purpose, not from any beautiful or noble ideal. That fascinates me.\nThe whole book is soaked in scarlet and the smell of sweat, as if the sky were covered by a fierce, blood-red sunset.",
+   "orig": "zh"
   },
   "feynmans-rainbow": {
    "score": 4,
    "zh": "这本书把科学研究写的及其浪漫，而科学家在我眼里本就是浪漫主义者，寻找想要研究的课题就是追求浪漫的理想，并想办法把他们变为现实。这本书很短，但读完让我在很多事情上豁然开朗了许多。",
-   "orig": "zh",
-   "en": "This book makes scientific research sound wonderfully romantic. Scientists have always seemed like romantics to me: finding a question you want to study is chasing a romantic ideal, and then you find a way to make it real. The book is short, but after reading it, many things in my life suddenly became clear."
+   "en": "This book makes scientific research sound wonderfully romantic. Scientists have always seemed like romantics to me: finding a question you want to study is chasing a romantic ideal, and then you find a way to make it real. The book is short, but after reading it, many things in my life suddenly became clear.",
+   "orig": "zh"
   },
   "kairos": {
    "score": 5,
    "zh": "卡特琳娜比我们想象中的更加坚强。看起来是这段关系中的受伤者，但她在回顾和描述这一切时，却表现得非常冷静和平静。她能够从爱情、历史、社会和家庭的各种变化中重新找到自我，并开始新的生活。\n卡特琳娜希望汉斯能够爱完整的她，希望他像对待一段真正的爱情一样去对待他们的感情。但对汉斯来说，这段关系更像是在弥补他内心缺失的一部分。他需要通过这段感情确认自己的价值、年轻和被爱的可能性。卡特琳娜在这段关系中并不是一个弱者，甚至不完全是一个以受害者心态面对这一切的人。她有一个正常、稳定的家庭，接受了良好的教育，也有自己的能力去发展事业和经营生活。这些对她来说都非常重要，因为她不会把一段感情中的压迫和生活中、社会中的压迫画上等号。她始终知道，汉斯和这段关系并不代表整个世界，她的生活还有其他可能性。当她认为自己永远无法跳脱这段关系给自己带来的痛苦时，她发现只要自己轻轻一跳，就能跳出这一套令她深陷的价值观。她发现汉斯并不是一个真正高大的人，只是通过控制、愤怒和惩罚来维持自己的高大形象。当卡特琳娜看穿这一点之后，汉斯不断升级的控制欲和愤怒只让她感到困惑和可笑，这个男人只是无法接受自己不能掌控的东西。\n对于汉斯来说，东德的结束不仅意味着一个政治制度的消失，也意味着他过去的人生理想、身份认同和价值体系失去了根基。可笑的是汉斯自诩“政治工作者”，说难听点只是给自己贴金。被一期播客介绍了这本书，host的观点是汉斯就像许多现在社会上的中登老登，把时代变迁而受到的苦难强加在单纯的年轻人尤其女性身上，仔细想其实可笑至极。\n独特的女性主义视角，年度最爱的女性主义小说。",
-   "orig": "zh",
-   "en": "Katharina is stronger than we imagine. Although she seems to be the one who gets hurt in this relationship, she stays calm and composed as she looks back on and describes everything that happened. Through all the changes in love, history, society and family, she is able to find herself again and begin a new life.\n\nKatharina wants Hans to love all of her and to treat their relationship as a real love story. For Hans, however, the relationship is more an attempt to fill something missing inside himself. He needs it to confirm his own worth, his youth and the possibility of being loved.\n\nKatharina is not weak in this relationship, nor does she face it all purely as a victim. She has a normal, stable family, a good education, and the ability to build a career and run her own life. These things matter enormously, because she does not equate the oppression within a relationship with oppression in life or in society. She always knows that Hans and this relationship are not the whole world; her life has other possibilities.\n\nJust when she thinks she will never escape the pain this relationship has caused, she discovers that the whole value system trapping her is only a bubble. She sees through Hans: he is not a great man, only someone who keeps up an image of greatness through control, anger and punishment. Once Katharina sees this, his ever-growing control and rage only seem confusing and ridiculous to her. He simply cannot accept that there are things he can't control.\n\nFor Hans, the end of East Germany means not only the disappearance of a political system, but also the loss of the ground beneath his former ideals, identity and values. The irony is that Hans calls himself a \"socialist\", when really he is just a scriptwriter.\n\nI found this book through a podcast. The host's point was that Hans is like many middle-aged and older men today who push the suffering that social change brought them onto innocent young people, especially women. I completely agree.\n\nA distinctive feminist perspective, and my favorite feminist novel of the year."
+   "en": "Katharina is stronger than we imagine. Although she seems to be the one who gets hurt in this relationship, she stays calm and composed as she looks back on and describes everything that happened. Through all the changes in love, history, society and family, she is able to find herself again and begin a new life.\nKatharina wants Hans to love all of her and to treat their relationship as a real love story. For Hans, however, the relationship is more an attempt to fill something missing inside himself. He needs it to confirm his own worth, his youth and the possibility of being loved.\nKatharina is not weak in this relationship, nor does she face it all purely as a victim. She has a normal, stable family, a good education, and the ability to build a career and run her own life. These things matter enormously, because she does not equate the oppression within a relationship with oppression in life or in society. She always knows that Hans and this relationship are not the whole world; her life has other possibilities.\nJust when she thinks she will never escape the pain this relationship has caused, she discovers that the whole value system trapping her is only a bubble. She sees through Hans: he is not a great man, only someone who keeps up an image of greatness through control, anger and punishment. Once Katharina sees this, his ever-growing control and rage only seem confusing and ridiculous to her. He simply cannot accept that there are things he can't control.\nFor Hans, the end of East Germany means not only the disappearance of a political system, but also the loss of the ground beneath his former ideals, identity and values. The irony is that Hans calls himself a \"socialist\", when really he is just a scriptwriter.\nI found this book through a podcast. The host's point was that Hans is like many middle-aged and older men today who push the suffering that social change brought them onto innocent young people, especially women. I completely agree.\nA distinctive feminist perspective, and my favorite feminist novel of the year.",
+   "orig": "zh"
   },
   "my-brilliant-friend": {
    "score": 5,
    "zh": "这本书的开篇第一页就引用了“告诉我，你打算干什么，用你狂野而珍贵的生命？” 而几年前在乌鲁木齐的一家书店我随手翻开一本书，扉页就引用了一模一样的一句话，我觉得很喜欢就拍了下来，这张照片现在还在我手机相册里。所以读这一本的时候看到这句话感觉我的灵魂都在震动，太神奇了。\n“当大家互道再见，转身回家的时候，他的皮肤上会泛起凉意。”很有生命力的一本书，拍成电影应该会很好看，年度治愈作品。",
-   "orig": "zh",
-   "en": "The very first page of this book quotes: \"Tell me, what is it you plan to do with your one wild and precious life?\"\n\nA few years ago, in a bookstore in Urumqi, I happened to open a book and found the exact same line on its title page. I liked it so much that I took a photo, and it is still in my phone album. So when I met that line again in this book, I was so surprised and excited. What a wonderful coincidence.\n\n\"When everyone said goodbye and turned to go home, a chill would rise on his skin.\"\n\nSuch a vibrant book. I think it would make a wonderful film. My most healing read of the year."
+   "en": "The very first page of this book quotes: \"Tell me, what is it you plan to do with your one wild and precious life?\"\nA few years ago, in a bookstore in Urumqi, I happened to open a book and found the exact same line on its title page. I liked it so much that I took a photo, and it is still in my phone album. So when I met that line again in this book, I was so surprised and excited. What a wonderful coincidence.\n\"When everyone said goodbye and turned to go home, a chill would rise on his skin.\"\nSuch a vibrant book. I think it would make a wonderful film. My most healing read of the year.",
+   "orig": "zh"
   },
   "normal-people": {
    "score": 5,
-   "en": "It’s surprising how small decisions can change our lives. Maybe at the similar age, I fully resonated with the characters in the book. Especially after having the first taste of adulting, while looking back, I’m surprised on how my life at this moment is composed of so many small decisions I made. Some people who influenced me to make that decision are no longer existing in my life, but their effects will be with me my whole life. There are always some special people in our lives that we thank but also hate. This is way deeper than a teenage love story. \nThe whole story reminds me of the poem “人生若只如初见”。personally I hope they never see each other ever again.",
-   "orig": "en",
-   "zh": "很难想象，生活中一些微小的决定竟然能改变我们的人生。也许是因为和书中人物年纪相仿，我完全能与他们共情。尤其是在初尝“大人生活”之后回头看，我惊讶地发现，此刻的生活竟是由那么多微小的决定一点点组成的。\n\n曾经影响我做出那些决定的一些人，如今已经不在我的生活里，但他们带来的影响会伴随我一生。我们生命中总会有一些特别的人，让我们既心怀感激，又心生怨怼。这远不只是一个青春爱情故事。\n\n整个故事让我想起那句“人生若只如初见”。但我个人希望他们此生再也不要相见。"
+   "zh": "很难想象，生活中一些微小的决定竟然能改变我们的人生。也许是因为和书中人物年纪相仿，我完全能与他们共情。尤其是在初尝“大人生活”之后回头看，我惊讶地发现，此刻的生活竟是由那么多微小的决定一点点组成的。\n曾经影响我做出那些决定的一些人，如今已经不在我的生活里，但他们带来的影响会伴随我一生。我们生命中总会有一些特别的人，让我们既心怀感激，又心生怨怼。这远不只是一个青春爱情故事。\n整个故事让我想起那句“人生若只如初见”。但我个人希望他们此生再也不要相见。",
+   "en": "It’s surprising how small decisions can change our lives. Maybe at the similar age, I fully resonated with the characters in the book. Especially after having the first taste of adulting, while looking back, I’m surprised on how my life at this moment is composed of so many small decisions I made. Some people who influenced me to make that decision are no longer existing in my life, but their effects will be with me my whole life. There are always some special people in our lives that we thank but also hate. This is way deeper than a teenage love story.\nThe whole story reminds me of the poem “人生若只如初见”。personally I hope they never see each other ever again.",
+   "orig": "en"
   },
   "audition": {
    "score": 5,
-   "en": "From the very first page, I suspected Xavier was just an actor, and that the protagonist was simply \"rehearsing\" a role with him. But as the story unfolds, the most terrifying realization isn't that it’s a play—it’s that the play has become an inescapable reality. The boundary between acting and being completely dissolves, leaving the protagonist (and the reader) trapped in a life that feels stolen and rewritten by strangers.\n\nI found myself loathing Tomas more than anyone else. He embodies the worst kind of \"widower-style\" parenting—passive yet controlling. His growing bond with Xavier isn't a sign of love, but a strategic alliance to marginalize the protagonist. The scene where Tomas, Hana, and Xavier are drunk and playing games is chilling; they devolved into something primal and animalistic. It felt like a pack of predators marking their territory, leaving her as the only \"sane\" person in a room full of monsters who are all in on the same lie.\n\nThis isn't just a psychological thriller; it’s a visceral feminist critique of the domestic cage. The \"gaslighting\" here is structural. Even the small details she thinks Tomas hasn't noticed are, in fact, being secretly observed by him. It’s like being a prisoner in a glass house. By the end, the feeling of claustrophobia is absolute. There is no \"escape\" because every exit leads to another role, another stage, and another set of masters. The only satisfying ending I could imagine was a total, violent erasure of them all—because they have already systematically erased her.\n\nI look forward to the movie based on the book.",
-   "orig": "en",
-   "zh": "从第一页开始，我就怀疑 Xavier 只是一个演员，而主人公只是在和他一起“排练”某个角色。但随着故事展开，最令人恐惧的发现并不是这只是一场戏，而是这场戏已经变成了无法逃脱的现实。表演与真实之间的界限彻底消失，主人公（以及读者）被困在一种仿佛被陌生人夺走、又被重新改写的生活里。\n\n我最厌恶的人是 Tomas。他是典型的“丧偶式育儿”家庭里的丈夫：被动、不付出，却充满控制欲。他与 Xavier 日渐亲近并不是出于爱，而是一种把主人公边缘化的结盟。Tomas、Hana 和 Xavier 喝醉后一起玩游戏的那一幕令人不寒而栗，他们退化成了某种原始的、兽性的存在。那就像一群捕食者在标记领地，而满屋子共守同一个谎言的怪物中，只有她还保持着清醒。\n\n这不只是一部心理惊悚小说，更是对家庭牢笼极具冲击力的女性主义批判。这里的 PUA 是结构性的：就连她以为 Tomas 没有注意到的小细节，其实也一直被他暗中观察着，就像被囚禁在一座玻璃房子里。到了结尾，幽闭感达到了极致。根本没有所谓的“逃脱”，因为每一个出口都通向另一个角色、另一个舞台、另一群主人。我能想到的唯一令人满足的结局，就是将他们全部彻底、暴力地抹去，因为他们早已系统性地抹去了她。\n\n期待这本书改编的电影。"
+   "zh": "从第一页开始，我就怀疑 Xavier 只是一个演员，而主人公只是在和他一起“排练”某个角色。但随着故事展开，最令人恐惧的发现并不是这只是一场戏，而是这场戏已经变成了无法逃脱的现实。表演与真实之间的界限彻底消失，主人公（以及读者）被困在一种仿佛被陌生人夺走、又被重新改写的生活里。\n我最厌恶的人是 Tomas。他是典型的“丧偶式育儿”家庭里的丈夫：被动、不付出，却充满控制欲。他与 Xavier 日渐亲近并不是出于爱，而是一种把主人公边缘化的结盟。Tomas、Hana 和 Xavier 喝醉后一起玩游戏的那一幕令人不寒而栗，他们退化成了某种原始的、兽性的存在。那就像一群捕食者在标记领地，而满屋子共守同一个谎言的怪物中，只有她还保持着清醒。\n这不只是一部心理惊悚小说，更是对家庭牢笼极具冲击力的女性主义批判。这里的 PUA 是结构性的：就连她以为 Tomas 没有注意到的小细节，其实也一直被他暗中观察着，就像被囚禁在一座玻璃房子里。到了结尾，幽闭感达到了极致。根本没有所谓的“逃脱”，因为每一个出口都通向另一个角色、另一个舞台、另一群主人。我能想到的唯一令人满足的结局，就是将他们全部彻底、暴力地抹去，因为他们早已系统性地抹去了她。\n期待这本书改编的电影。",
+   "en": "From the very first page, I suspected Xavier was just an actor, and that the protagonist was simply \"rehearsing\" a role with him. But as the story unfolds, the most terrifying realization isn't that it’s a play—it’s that the play has become an inescapable reality. The boundary between acting and being completely dissolves, leaving the protagonist (and the reader) trapped in a life that feels stolen and rewritten by strangers.\nI found myself loathing Tomas more than anyone else. He embodies the worst kind of \"widower-style\" parenting—passive yet controlling. His growing bond with Xavier isn't a sign of love, but a strategic alliance to marginalize the protagonist. The scene where Tomas, Hana, and Xavier are drunk and playing games is chilling; they devolved into something primal and animalistic. It felt like a pack of predators marking their territory, leaving her as the only \"sane\" person in a room full of monsters who are all in on the same lie.\nThis isn't just a psychological thriller; it’s a visceral feminist critique of the domestic cage. The \"gaslighting\" here is structural. Even the small details she thinks Tomas hasn't noticed are, in fact, being secretly observed by him. It’s like being a prisoner in a glass house. By the end, the feeling of claustrophobia is absolute. There is no \"escape\" because every exit leads to another role, another stage, and another set of masters. The only satisfying ending I could imagine was a total, violent erasure of them all—because they have already systematically erased her.\nI look forward to the movie based on the book.",
+   "orig": "en"
   },
   "anzhiruyi": {
    "score": 5,
    "zh": "文学才子，政治家，革命家，一切光鲜亮丽头衔下的徐志摩不过是一个接触了西方教育和思想就对旧时代苦难的女性加以鄙视的虚伪男人。而张安怡这样的女性，过着一双小脚走向世界，用双手为自己和社会创造了一片天地的女儿、母亲，或许才是真正的革命家和思想家。\n其实很意外这本书是由英文翻译成中文，翻译过来的文字让我在阅读的时候几次都停下来，被深深的震动。徐志摩“一生英伦情“的写下再别康桥的，张安怡说”当许妈用她那双如土地般又硬又黄的手，把属于中国的一切传递给我时，我怎能不爱中国？”\n她不是一个所谓“旧时代裹小脚”的女人，能说出“这个人有什么权力说那种话？他怎么知道什么叫作中国人，什么不叫中国人？难道只因为我生长于西方，不在中国长大吗？”的张安怡是一名优秀的学者和老师。且旧时代下的包办婚姻和裹小脚也是用来压迫女性的残忍刑具，徐志摩却以为撇下旧时代的受害者就是革新，实际上是很可笑的行为。\n谢谢你张邦梅，写下张安怡的故事。",
-   "orig": "zh",
-   "en": "Literary genius, politician, revolutionary: beneath all these glittering titles, Xu Zhimo was just a hypocrite who, once exposed to Western education and ideas, looked down on the women who had suffered under the old society. Women like Zhang Anyi, who walked into the world on bound feet and, as daughters and mothers, built a place for themselves and for society with their own hands, may have been the true revolutionaries and thinkers.\n\nI was surprised to learn that this book was written in English and translated into Chinese. The translation moved me so deeply that I had to stop reading several times. Xu Zhimo wrote \"Saying Goodbye to Cambridge Again\" after only a short time studying abroad, while Zhang Anyi said: \"When Xu Ma passed everything Chinese on to me with her hands, as hard and yellow as the earth, how could I not love China?\"\n\nShe was not simply a \"woman with bound feet\" from the so-called old days. The Zhang Anyi who could ask, \"What right does this person have to say such a thing? How does he know what is Chinese and what is not? Is it only because I grew up in the West and not in China?\" was an outstanding scholar and teacher. Arranged marriage and foot-binding in the old society were cruel instruments for oppressing women, yet Xu Zhimo believed that abandoning the victims of the old society was reform. In reality, that was absurd.\n\nThank you, Pang-Mei Natasha Chang, for telling Zhang Anyi's story."
+   "en": "Literary genius, politician, revolutionary: beneath all these glittering titles, Xu Zhimo was just a hypocrite who, once exposed to Western education and ideas, looked down on the women who had suffered under the old society. Women like Zhang Anyi, who walked into the world on bound feet and, as daughters and mothers, built a place for themselves and for society with their own hands, may have been the true revolutionaries and thinkers.\nI was surprised to learn that this book was written in English and translated into Chinese. The translation moved me so deeply that I had to stop reading several times. Xu Zhimo wrote \"Saying Goodbye to Cambridge Again\" after only a short time studying abroad, while Zhang Anyi said: \"When Xu Ma passed everything Chinese on to me with her hands, as hard and yellow as the earth, how could I not love China?\"\nShe was not simply a \"woman with bound feet\" from the so-called old days. The Zhang Anyi who could ask, \"What right does this person have to say such a thing? How does he know what is Chinese and what is not? Is it only because I grew up in the West and not in China?\" was an outstanding scholar and teacher. Arranged marriage and foot-binding in the old society were cruel instruments for oppressing women, yet Xu Zhimo believed that abandoning the victims of the old society was reform. In reality, that was absurd.\nThank you, Pang-Mei Natasha Chang, for telling Zhang Anyi's story.",
+   "orig": "zh"
   }
  },
  "movies": {
   "arrival": {
    "score": 4,
    "zh": "第二次看这一部电影，比小时候的理解更深刻。无比佩服Ted Jiang宏大的世界观，并且这次看这部电影看出了一种独特的女性主义意味。女主角的抗争是坚定但从容又温柔的，独自站在外星人的飞船里像世界的母亲。也喜欢电影里穿插的数学元素，数学本身就是一门语言，当小女孩费解的想找到“non zero sum game”这个词的时候不禁想，一开始不如教外星人数学。\n但吐槽一下女主的普通话太蹩脚了，常将军竟然能听懂，常将军才是语言学家吧。",
-   "orig": "zh",
-   "en": "My second time watching this film, and I understood it far more deeply than when I was younger. I deeply admire the vast world Ted Chiang built, and this time I also noticed a distinctly feminist undertone. The heroine's resistance is firm, yet calm and gentle; standing alone inside the alien ship, she looks like the mother of the world. I also love the mathematics woven through the film. Mathematics is a language in itself, and when the little girl struggles to find the words \"non-zero-sum game\", I couldn't help thinking they should have just taught the aliens maths from the start.\n\nOne complaint, though: the heroine's Mandarin is so clumsy, yet General Shang understood her anyway. Maybe General Shang is the real linguist lol."
+   "en": "My second time watching this film, and I understood it far more deeply than when I was younger. I deeply admire the vast world Ted Chiang built, and this time I also noticed a distinctly feminist undertone. The heroine's resistance is firm, yet calm and gentle; standing alone inside the alien ship, she looks like the mother of the world. I also love the mathematics woven through the film. Mathematics is a language in itself, and when the little girl struggles to find the words \"non-zero-sum game\", I couldn't help thinking they should have just taught the aliens maths from the start.\nOne complaint, though: the heroine's Mandarin is so clumsy, yet General Shang understood her anyway. Maybe General Shang is the real linguist lol.",
+   "orig": "zh"
   },
   "sinners": {
    "score": 5,
-   "en": "Great movies. No words. I’m genuinely impressed by the historical research behind the production. Film producers need attitude like that and we need more films like this.",
-   "orig": "en",
-   "zh": "太棒的电影，无需多言。影片背后扎实的历史考据让我由衷佩服。电影人需要这样的态度，我们也需要更多这样的电影。"
+   "zh": "没啥好说的。这个世界需要更多这样对历史背景研究如此认真的电影。",
+   "en": "Great movie. No words. I’m genuinely impressed by the historical research behind the production. Film producers need attitude like that and we need more films like this.",
+   "orig": "en"
   },
   "grandmaster": {
    "score": 5,
-   "zh": "“见自己，见天地，见世界。”\n“念念不忘，必有回响。”\n“有灯就有人。”\n见自己见天地太耗费心力，见世界何尝不是在用宏大的世界稀释痛苦。\n章子怡的表演太妙了，在冰天雪地里打出六十四手，神情就像早已遁入空门但又满心只剩下仇恨，深知遗憾和克制会伴她终身。",
-   "orig": "zh",
-   "en": "\"See oneself, see the universe, see all beings.\"\n\n\"Every longing will find its echo.\"\n\n\"Where there is a lamp, there are people.\"\n\nSeeing oneself and seeing the universe takes too much out of a person, and perhaps seeing the world is just a way of diluting pain in something broad.\n\nZhang Ziyi's performance is extraordinary. Fighting in the snow, she looks like someone who has already left the world behind, yet has nothing left in her heart but hatred, knowing that regret and restraint will stay with her for the rest of her life."
+   "zh": "“见自己，见天地，见众生。”\n“念念不忘，必有回响。”\n“有灯就有人。”\n见自己见天地太耗费心力，见众生何尝不是在用宏大的世界稀释痛苦。\n章子怡的表演太妙了，在冰天雪地里打出六十四手，神情就像早已遁入空门但又满心只剩下仇恨，深知遗憾和克制会伴她终身。",
+   "en": "\"See oneself, see the universe, see all beings.\"\n\"Every longing will find its echo.\"\n\"Where there is a lamp, there are people.\"\nSeeing oneself and seeing the universe takes too much out of a person, and perhaps seeing all beings is just a way of diluting pain in something broad.\nZhang Ziyi's performance is extraordinary. Fighting in the snow, she looks like someone who has already left the world behind, yet has nothing left in her heart but hatred, knowing that regret and restraint will stay with her for the rest of her life.",
+   "orig": "zh"
   },
   "rose": {
    "score": 5,
-   "en": "The story on how an outsider came to the land trying to build home\nHow a woman trying to have dignity in the society\nShe sacrifices herself to the country but got executed just because of the natural body part\n\nThe reason why she got executed was not because of she breaking the law, but because the law was established by men, or the men who raped her will be executed instead of her\n\nAll people seemed religious and lived under the leading of god, but god didn’t punish her for pretending to be a man.\n上帝没有惩罚她，是制定法律的男人给她下的死刑",
-   "orig": "en",
-   "zh": "她被处死，并不是因为她触犯了法律，而是因为法律是男人制定的，否则该被处死的本应是那些强暴她的男人。\n\n所有人看起来都很虔诚，生活在上帝的指引之下，可上帝并没有因为她假扮男人而惩罚她，是制定法律的男人给她判了死刑。"
+   "zh": "她被处死，并不是因为她触犯了法律，而是因为法律是男人制定的，否则该被处死的本应是那些强暴她的男人。\n所有人看起来都很虔诚，生活在上帝的指引之下，可上帝并没有因为她假扮男人而惩罚她，是制定法律的男人给她判了死刑。",
+   "en": "The story on how an outsider came to the land trying to build home\nHow a woman trying to have dignity in the society\nShe sacrifices herself to the country but got executed just because of the natural body part.\nThe reason why she got executed was not because of she breaking the law, but because the law was established by men, or the men who raped her will be executed instead of her.\nAll people seemed religious and lived under the leading of god, but god didn’t punish her for pretending to be a man.\n上帝没有惩罚她，是制定法律的男人给她下的死刑",
+   "orig": "en"
   },
   "golden-era": {
    "score": 5,
    "zh": "“你应该往上飞，越高越远越好” “她这一生颠沛流离，众叛亲离” 短短一生好像都没有被人爱过，所有人都知道她的痛苦，却没有人真的站在她身边。人和时代都贪恋她的才华。处于时代洪流中的勇敢的女性，却总是梦想与幸福不能兼得的。 从电影的角度看，汤唯简直是最适合演萧红的人。平静的叙述，掺杂着真实的喜剧元素，文邹邹的台词听的格外舒服，在最喜欢的一段近代史里。",
-   "orig": "zh",
-   "en": "\"You should fly upward, the higher and farther the better.\"\n\n\"All her life she drifted from place to place, abandoned by everyone close to her.\"\n\nIn her short life it seems she was never truly loved. Everyone knew her pain, yet no one really stood by her side. People and the times alike coveted her talent. She was a brave woman swept up in the torrent of her era, yet her dreams and her happiness never seemed to come together.\n\nAs a film: Tang Wei is simply the perfect person to play Xiao Hong. The calm narration is laced with real comic moments, and the literary dialogue is a pleasure to listen to, all set in my favorite period of modern history."
+   "en": "\"You should fly upward, the higher and farther the better.\"\n\"All her life she drifted from place to place, abandoned by everyone close to her.\"\nIn her short life it seems she was never truly loved. Everyone knew her pain, yet no one really stood by her side. People and the times alike coveted her talent. She was a brave woman swept up in the torrent of her era, yet her dreams and her happiness never seemed to come together.\nAs a film: Tang Wei is simply the perfect person to play Xiao Hong. The calm narration is laced with real comic moments, and the literary dialogue is a pleasure to listen to, all set in my favorite period of modern history.",
+   "orig": "zh"
   },
   "wasted-times": {
    "score": 5,
    "zh": "电影的插叙手法很妙，镜头很精美，情绪和动作都是一起一伏的，令人出其不意但又给足了我思考和反应的时间，就像那个风云变幻的时代。喜欢这部电影里每个角色都有很浓厚的动物性。\n杜先生最后只身一人过海关的片段，书里这样写：“他一直拖到一九四九年五月初才坐上去香港的轮船，算得上真正的末班车。没人知道他在拖什么或等什么，我想他自己也未必知道，不过是下意识的拖延。”他也许是不敢相信这好事坏事都做尽的一生最终的结局竟然是平淡又孤独的，不知道他是否意识到，他也只是被时代的洪流裹挟着向前的一粒沙。\n看到评论说陆先生的原型是杜月笙，于是又跑去看了《杜月笙正传》，真是个神奇的人物。\n看完电影想说程耳你这辈子能拍出这一部就够了，看完他写的原著想说程耳你还是别写了，原著还是有许多令人不适的男性视角。",
-   "orig": "zh",
-   "en": "The film's non-linear storytelling is brilliant and every shot is gorgeous. Emotion and action rise and fall together, surprising me while still giving me time to think and react, just like the turbulent era it shows. I love how every character shows off their animalness in this film.\n\nOf Mr. Lu's final scene the book says: \"He held out until early May 1949 before boarding a ship to Hong Kong, truly the last boat out. No one knew what he was stalling for or waiting for; I doubt he knew himself. It was only an unconscious delay.\" Perhaps he couldn't believe that a life in which he had done every good and every evil thing would end so plainly and so alone. I wonder whether he ever realized that he was just a grain of sand carried forward by the tide of history like everyone else.\n\nI read in the comments that Mr. Lu was based on Du Yuesheng, so I went on to read The True Story of Du Yuesheng. What an extraordinary figure.\n\nAfter watching the film I was like Cheng Er you can actually retire after this film, but after reading the novel he wrote, I was like maybe stop writing. The book still has a lot of uncomfortable male gaze."
+   "en": "The film's non-linear storytelling is brilliant and every shot is gorgeous. Emotion and action rise and fall together, surprising me while still giving me time to think and react, just like the turbulent era it shows. I love how every character shows off their animalness in this film.\nOf Mr. Lu's final scene the book says: \"He held out until early May 1949 before boarding a ship to Hong Kong, truly the last boat out. No one knew what he was stalling for or waiting for; I doubt he knew himself. It was only an unconscious delay.\" Perhaps he couldn't believe that a life in which he had done every good and every evil thing would end so plainly and so alone. I wonder whether he ever realized that he was just a grain of sand carried forward by the tide of history like everyone else.\nI read in the comments that Mr. Lu was based on Du Yuesheng, so I went on to read The True Story of Du Yuesheng. What an extraordinary figure.\nAfter watching the film I was like Cheng Er you can actually retire after this film, but after reading the novel he wrote, I was like maybe stop writing. The book still has a lot of uncomfortable male gaze.",
+   "orig": "zh"
   },
   "wicker-man": {
    "score": 4,
-   "zh": "去年就收藏的，今年终于看了这部cult片始祖。\n讽刺的是最后sergeant在被献祭的时候还在向lord祈祷。没有科学为支撑的宗教统治是吃人且可笑至极的。 \n作为1973年的电影可以说是很深刻了。",
-   "orig": "zh",
-   "en": "I saved this one last year and finally watched it this year: the film that started cult cinema.\n\nThe irony is that at the very end, even as he is being sacrificed, the Sergeant is still praying to the Lord. Religious rule without any grounding in science devours people, and it is utterly absurd.\n\nFor a film from 1973, it is remarkably profound."
-  },
-  "hoppers": {
-   "score": 5,
-   "en": "Haven’t watched a movie that brings pure joy and hope for a long time. Felt like a kid after watching it.",
-   "orig": "en",
-   "zh": "很久没有看过一部能带来如此纯粹的快乐与希望的电影了。看完感觉自己又变回了小孩。"
+   "zh": "去年就收藏的，今年终于看了这部cult片始祖。\n讽刺的是最后sergeant在被献祭的时候还在向lord祈祷。没有科学为支撑的宗教统治是吃人且可笑至极的。\n作为1973年的电影可以说是很深刻了。",
+   "en": "I saved this one last year and finally watched it this year: the film that started cult cinema.\nThe irony is that at the very end, even as he is being sacrificed, the Sergeant is still praying to the Lord. Religious rule without any grounding in science devours people, and it is utterly absurd.\nFor a film from 1973, it is remarkably profound.",
+   "orig": "zh"
   },
   "valerie": {
    "score": 3,
    "zh": "很有趣的一部cult片，特别特别美的画面，少女的成人礼在传统观念里是被过度神圣化的事情，实则是对女人的压迫。这部电影的叙事更像是少女自己的探索，一些恶趣味像是在条形这个价值观。\n新的一年想多看一些cult片。",
-   "orig": "zh",
-   "en": "A really fun cult film with incredibly beautiful images. In traditional values, a girl's first period and becoming an adult is treated as something sacred, when in fact this way of thinking is a way of oppressing women. The film's storytelling feels more like the girl's own exploration, and some of its dark humor seems to be poking at that very value.\n\nIn the new year I want to watch more cult films."
+   "en": "A really fun cult film with incredibly beautiful images. In traditional values, a girl's first period and becoming an adult is treated as something sacred, when in fact this way of thinking is a way of oppressing women. The film's storytelling feels more like the girl's own exploration, and some of its dark humor seems to be poking at that very value.\nIn the new year I want to watch more cult films.",
+   "orig": "zh"
   },
   "hamnet": {
    "score": 4,
    "zh": "电影看到一半的第一反应是对母亲感到委屈。还没有看原著，但看到评论说和原著不同的是赵婷用母亲的镜头作为开头。父亲用宏大的文学作品来渲染丧子的痛苦，对于母亲来说这确实是一生的难以抹去的心底的潮湿。父亲笔下角色激情的台词和母亲没有语言的嘶吼形成鲜明的对比，从镜头和台词来说都是一部极其独特又优秀的作品。",
-   "orig": "zh",
-   "en": "Halfway through the film, my first feeling was how wronged the mother was. I haven't read the novel yet, but I read in the comments that, unlike the book, Chloé Zhao opens the film with the mother. The father uses grand works of literature to express the pain of losing his son, while for the mother it is a spot of dampness deep in her heart staying with her forever.\n\nThe passionate lines the father gives his characters, set against the mother's wordless screams, make a striking contrast. In both its camera work and its dialogue, it is a truly unique and excellent film."
+   "en": "Halfway through the film, my first feeling was how wronged the mother was. I haven't read the novel yet, but I read in the comments that, unlike the book, Chloé Zhao opens the film with the mother. The father uses grand works of literature to express the pain of losing his son, while for the mother it is a spot of dampness deep in her heart staying with her forever.\nThe passionate lines the father gives his characters, set against the mother's wordless screams, make a striking contrast. In both its camera work and its dialogue, it is a truly unique and excellent film.",
+   "orig": "zh"
   },
   "burning": {
    "score": 4,
    "zh": "流浪猫很漂亮所以带回家了。电视剧里低俗调侃女嘉宾的无聊节目，用漂亮女舞者来吸引顾客的商场，塑料大棚是女人，世界上没有关心女人的国家。海美为什么哭呢，爱上富有的人被当作玩物，贫穷的人也没给她想要的责任和爱意。\n喜欢镜头的野蛮，主角的台词却都隐忍平静，完美的用肢体语言表现生命的张力。\n怎么会有三张如此貌美的脸出现在同一画面。",
-   "orig": "zh",
-   "en": "The stray cat was pretty, so it was taken home; the cheap TV show that crudely mocks its female guests; a mall that lures customers with pretty dancers. The greenhouses are women. There is no country in the world that cares about women. Why does Hae-mi cry? Loved by a rich man, she is treated as a plaything; the poor man never gave her the responsibility and love she wanted either.\n\nI love the raw wildness of the camera, while the leads' lines stay restrained and calm. Their body language perfectly captures the tension of being alive.\n\nIt was genius to put three such beautiful faces appear in the same frame?"
+   "en": "The stray cat was pretty, so it was taken home; the cheap TV show that crudely mocks its female guests; a mall that lures customers with pretty dancers. The greenhouses are women. There is no country in the world that cares about women. Why does Hae-mi cry? Loved by a rich man, she is treated as a plaything; the poor man never gave her the responsibility and love she wanted either.\nI love the raw wildness of the camera, while the leads' lines stay restrained and calm. Their body language perfectly captures the tension of being alive.\nIt was genius to put three such beautiful faces appear in the same frame?",
+   "orig": "zh"
+  },
+  "hoppers": {
+   "score": 5,
+   "zh": "很久没有看过一部能带来如此纯粹的快乐与希望的电影了。看完感觉自己又变回了小孩。",
+   "en": "Haven’t watched a movie that brings pure joy and hope for a long time. Felt like a kid after watching it.",
+   "orig": "en"
   }
  }
 };
@@ -392,7 +402,7 @@ const items={
   {id:"golden-era",t:{zh:"黄金时代",en:"The Golden Era"},a:{zh:"许鞍华",en:"Ann Hui"},food:"dumpling"},
   {id:"wasted-times",t:{zh:"罗曼蒂克消亡史",en:"The Wasted Times"},a:{zh:"程耳",en:"Cheng Er"},food:"baozi"},
   {id:"wicker-man",t:{zh:"异教徒",en:"The Wicker Man"},a:{zh:"罗宾·哈迪",en:"Robin Hardy"},food:"bagel"},
-  {id:"valerie",t:{zh:"瓦利亚",en:"Valerie and Her Week of Wonders"},a:{zh:"雅罗米尔·伊雷什",en:"Jaromil Jireš"},food:"croissant"},
+  {id:"valerie",t:{zh:"瓦莱丽和她的奇迹之周",en:"Valerie and Her Week of Wonders"},a:{zh:"雅罗米尔·伊雷什",en:"Jaromil Jireš"},food:"croissant"},
   {id:"hamnet",t:{zh:"哈姆奈特",en:"Hamnet"},a:{zh:"赵婷",en:"Chloé Zhao"},food:"bagel"},
   {id:"burning",t:{zh:"燃烧",en:"Burning"},a:{zh:"李沧东",en:"Lee Chang-dong"},food:"dumpling"}
  ],
@@ -557,9 +567,9 @@ function fill(i){
     ?txt.split(/\n+/).map(p=>p.trim()).filter(Boolean).map((p,j)=>`<p>${j===0&&rv.orig&&tl!==rv.orig?'<span class="tr" aria-label="translated">*</span>':""}${esc(p)}</p>`).join("")
     :`<p class="soon">${esc(l.soon)}</p>`;
   $("db").lang=txt?tl:"";
-  dlg.querySelector(".r").scrollTop=0;dlg.scrollTop=0;
+  dlg.querySelector(".r").scrollTop=0;dlg.querySelector(".sc").scrollTop=0;
 }
-function openItem(k,i,lst){curK=k;curL=lst||null;fill(i);if(!dlg.open){dlg.showModal();root.classList.add("lock")}}
+function openItem(k,i,lst){curK=k;curL=lst||null;fill(i);if(!dlg.open){dlg.showModal();root.classList.add("lock");if(!canHover)dlg.focus({preventScroll:true})}}
 dlg.addEventListener("close",()=>{root.classList.remove("lock");const b=curL?$("wlb"):shelves[curK].querySelector(`[data-n="${cur}"]`);b&&b.focus({preventScroll:true})});
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")fill(cur-1);if(e.key==="ArrowRight")fill(cur+1)});
