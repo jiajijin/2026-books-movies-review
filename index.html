@@ -19,7 +19,7 @@
 <meta name="claude:search" content="A personal 2026 book and movie review in English and Mandarin with light and dark modes. Two piles, one of book covers and one of movie posters, fan out like a hand of cards and open onto a list; clicking a title opens a pop-up with the cover in an e-reader frame or the poster in a film-strip frame, a rating in croissants, bagels, dumplings or baozi, and a review. Soft rose, sage, sand and navy on warm paper. Also a reading and watching log, or a year-in-review page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Noto+Serif+SC:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Noto+Serif+SC:wght@400;500;600&family=Inter:wght@400;500&family=Lora&display=swap" rel="stylesheet">
 <style>
 /* VOICE  personal, warm, unhurried: a year of reading and watching, shared with friends
    IDEA   two piles on a table, books and movies, fanned like hands of cards, laid out on a shelf, then read on an e-reader or run through a projector
@@ -86,6 +86,8 @@ h1{font:500 clamp(36px,6vw,76px)/1.04 var(--display);letter-spacing:-.02em;margi
 h2{font:500 clamp(32px,4.6vw,52px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance;font-variation-settings:"opsz" 144}
 :lang(zh) h2{letter-spacing:0;font-weight:600;font-size:clamp(28px,4vw,44px);line-height:1.2}
 .count{margin:10px 0 0;font:italic 400 18px/1.4 var(--display);color:var(--soft)}
+.how{margin:6px 0 0;font:400 15px/1.45 "Lora",Georgia,serif;color:var(--ink)}
+:lang(zh) .how{font-family:var(--zh)}
 .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
 .seg button{min-height:44px;min-width:96px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--ink);font:500 15px var(--ui);cursor:pointer;transition:background-color .25s,color .25s}
 .seg button[aria-pressed=true]{background:var(--rose);color:#fff}
@@ -99,6 +101,16 @@ h2{font:500 clamp(32px,4.6vw,52px)/1.05 var(--display);letter-spacing:-.02em;mar
 .shelf.pre .cv img{opacity:0}
 .t{margin:16px 0 0;font:500 19px/1.25 var(--display);letter-spacing:-.01em;text-wrap:balance}
 .t:lang(zh){font-family:var(--zh);font-weight:600;font-size:18px;letter-spacing:.02em}
+.tip{position:absolute;z-index:1;left:50%;bottom:14px;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;padding:7px 12px;border-radius:14px;background:#F2EDE3;color:#493A35;font:500 12px/1.25 var(--ui);text-align:center;text-wrap:balance;box-shadow:0 2px 10px rgba(0,0,0,.3);opacity:0;transform:translate(-50%,6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.bk:hover .tip,.bk:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+.see{margin:10px 0 0;font:italic 500 15px/1.4 var(--display);color:light-dark(#8F5557,#D6A0A1)}
+.see span{text-decoration:underline transparent 1px;text-underline-offset:4px;transition:text-decoration-color .2s}
+.see i{display:inline-block;font-style:normal;transition:transform .2s}
+.bk:hover .see span,.bk:focus-visible .see span{text-decoration-color:currentColor}
+.bk:hover .see i,.bk:focus-visible .see i{transform:translateX(4px)}
+:lang(zh) .see{font-style:normal;font-family:var(--zh)}
+.bub{position:fixed;z-index:5;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;margin:0;padding:12px 20px;border-radius:99px;background:light-dark(#493A35,#F2EDE3);color:light-dark(#F2EDE3,#1f2833);font:500 15px/1.3 var(--ui);text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.28);opacity:0;visibility:hidden;transform:translate(-50%,14px);transition:opacity .25s,transform .25s,visibility .25s;pointer-events:none}
+.bub.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .a{margin:4px 0 0;font:400 14px/1.4 var(--ui);color:var(--soft)}
 .a:lang(zh){font-family:var(--zh)}
 footer{border-top:1px solid var(--line)}
@@ -211,6 +223,7 @@ dialog:focus{outline:none}
         <button class="back" id="back" type="button" data-i="back"></button>
         <h2 id="h2"></h2>
         <p class="count" id="count"></p>
+        <p class="how" id="how"></p>
       </div>
       <div class="seg" role="group">
         <button type="button" id="tb" aria-pressed="true" data-i="books"></button>
@@ -226,6 +239,8 @@ dialog:focus{outline:none}
   </div>
   <footer><div class="wrap" data-i="foot"></div></footer>
 </main>
+
+<p class="bub" id="bub" data-i="bub"></p>
 
 <dialog id="dlg" aria-labelledby="dt" tabindex="-1">
   <button class="x" id="dx" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -417,6 +432,7 @@ const T={
   hintM:"<b>Hover</b> a pile to spread it · <b>click</b> to open",hintT:"<b>Tap</b> a pile to spread it",hintT2:"<b>Tap again</b> to open the list",
   open:k=>k==="movies"?"Open the 2026 movie list":"Open the 2026 book list",back:"← Back to the piles",
   h2:{books:"Angellllll’s 2026 book review",movies:"Angellllll’s 2026 movie review"},
+  read:"Read review",bub:"Tap a cover to see reviews",howM:"Click the cover to see the reviews",howT:"Tap the cover to see the reviews",tip:"Click to read my review",
   tnote:"Text starting with “*” was partially translated with the help of translators/AI.",
   count:{books:()=>"Books of the year",movies:()=>"Films of the year"},
   books:"Books",movies:"Movies",
@@ -428,6 +444,7 @@ const T={
   hintM:"<b>悬停</b>展开书堆或影堆 · <b>点击</b>进入",hintT:"<b>轻点</b>一堆展开",hintT2:"<b>再点一次</b>进入列表",
   open:k=>k==="movies"?"打开 2026 片单":"打开 2026 书单",back:"← 回到封面",
   h2:{books:"JJJ 的 2026 读书记录",movies:"JJJ 的 2026 观影记录"},
+  read:"阅读评论",bub:"点击封面查看评论",howM:"点击封面查看评论",howT:"点击封面查看评论",tip:"点击阅读我的评论",
   tnote:"以“*”开头的文字，部分借助翻译工具/AI 翻译。",
   count:{books:()=>"年度书单",movies:()=>"年度片单"},
   books:"书",movies:"电影",
@@ -507,7 +524,7 @@ function layoutAll(){piles.books.layout();piles.movies.layout()}
 /* ---- language ---- */
 function renderShelf(k){
   shelves[k].innerHTML=items[k].map((b,i)=>{const t=b.t[lang],a=b.a[lang],p=b.pos?` style="object-position:${b.pos}"`:'';
-    return `<li><button type="button" class="bk" data-n="${i}"><div class="cv${k==="books"?" book":""}"><img src="${src(k,b)}" alt="${esc(L().cover(t,k))}"${p}></div><p class="t"${la(t)}>${esc(t)}</p><p class="a"${la(a)}>${esc(a)}</p></button></li>`}).join("");
+    return `<li><button type="button" class="bk" data-n="${i}"><div class="cv${k==="books"?" book":""}"><img src="${src(k,b)}" alt="${esc(L().cover(t,k))}"${p}>${canHover?`<span class="tip" aria-hidden="true">${esc(L().tip)}</span>`:""}</div><p class="t"${la(t)}>${esc(t)}</p><p class="a"${la(a)}>${esc(a)}</p><p class="see"><span>${esc(L().read)}</span> <i aria-hidden="true">→</i></p></button></li>`}).join("");
 }
 function setLang(l){
   lang=l;store.set("rv-lang",l);root.lang=l==="zh"?"zh-CN":"en";
@@ -526,7 +543,7 @@ $("len").addEventListener("click",()=>setLang("en"));
 function show(v){
   view=v;$("wlrow").hidden=v!=="movies"||!items.waitlist.length;shelves.books.hidden=v!=="books";shelves.movies.hidden=v!=="movies";
   $("tb").setAttribute("aria-pressed",v==="books");$("tm").setAttribute("aria-pressed",v==="movies");
-  $("h2").textContent=L().h2[v];$("count").textContent=L().count[v](items[v].length);
+  $("h2").textContent=L().h2[v];$("count").textContent=L().count[v](items[v].length);$("how").textContent=canHover?L().howM:L().howT;
 }
 function openList(k,animate){
   if(busy)return;show(k);
@@ -569,7 +586,12 @@ function fill(i){
   $("db").lang=txt?tl:"";
   dlg.querySelector(".r").scrollTop=0;dlg.querySelector(".sc").scrollTop=0;
 }
-function openItem(k,i,lst){curK=k;curL=lst||null;fill(i);if(!dlg.open){dlg.showModal();root.classList.add("lock");if(!canHover)dlg.focus({preventScroll:true})}}
+/* phones: a floating bubble while scrolling the list, until the first review is opened */
+let bubT=0,bubDone=canHover;
+function hideBub(){clearTimeout(bubT);$("bub").classList.remove("on")}
+addEventListener("scroll",()=>{if(bubDone||busy||p2.hidden||dlg.open||scrollY<24){hideBub();return}
+  $("bub").classList.add("on");clearTimeout(bubT);bubT=setTimeout(hideBub,1800)},{passive:true});
+function openItem(k,i,lst){bubDone=true;hideBub();curK=k;curL=lst||null;fill(i);if(!dlg.open){dlg.showModal();root.classList.add("lock");if(!canHover)dlg.focus({preventScroll:true})}}
 dlg.addEventListener("close",()=>{root.classList.remove("lock");const b=curL?$("wlb"):shelves[curK].querySelector(`[data-n="${cur}"]`);b&&b.focus({preventScroll:true})});
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")fill(cur-1);if(e.key==="ArrowRight")fill(cur+1)});
